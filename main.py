@@ -78,18 +78,22 @@ def mst_total(nums):
         root_v = parent[ends[i]]
         if root_u == root_v:
             continue
-        while parent[root_u] != root_u:
-            parent[root_u] = parent[parent[root_u]]
-            root_u = parent[root_u]
-        while parent[root_v] != root_v:
-            parent[root_v] = parent[parent[root_v]]
-            root_v = parent[root_v]
+        while root_u != (next_u := parent[root_u]):
+            parent[root_u] = parent[next_u]
+            root_u = next_u
+        while root_v != (next_v := parent[root_v]):
+            parent[root_v] = parent[next_v]
+            root_v = next_v
         if root_u != root_v:
-            if rank[root_u] < rank[root_v]:
-                root_u, root_v = root_v, root_u
-            parent[root_v] = root_u
-            if rank[root_u] == rank[root_v]:
-                rank[root_u] += 1
+            rank_u = rank[root_u]
+            rank_v = rank[root_v]
+            if rank_u < rank_v:
+                parent[root_u] = root_v
+            elif rank_u > rank_v:
+                parent[root_v] = root_u
+            else:
+                parent[root_v] = root_u
+                rank[root_u] = rank_u + 1
             total += weights[i]
             remaining -= 1
             if not remaining:
